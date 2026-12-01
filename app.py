@@ -239,72 +239,83 @@ def find_red_flags(message):
 
 
 def get_suggestions(flags):
-    suggestions = [
-        "Verify the company and vacancy using its official website.",
-        "Check whether the recruiter uses an official company email address.",
-        "Do not share passwords, OTPs, PINs or sensitive banking details."
-    ]
+    if not flags:
+        return [
+            "No major red-flag phrases were detected, but always confirm the role on the company's official careers page.",
+            "Keep interview scheduling and offer discussions on the recruiter's official corporate email domain.",
+            "Remember that legitimate employers never ask for upfront fees, OTPs, or banking passwords.",
+        ]
 
+    suggestions = []
     categories = {item["category"] for item in flags}
+    phrases_by_cat = {
+        item["category"]: item.get("matched_phrases", []) for item in flags
+    }
 
-    if "upfront payment" in categories:
-        suggestions.append(
-            "Do not pay a fee to secure an interview or job offer. "
-            "Verify any claimed charge independently."
-        )
-
-    if "unrealistic promises" in categories:
-        suggestions.append(
-            "Be cautious of guaranteed jobs, unusually high pay "
-            "or offers that skip normal selection steps."
-        )
-
-    if "sensitive information requests" in categories:
-        suggestions.append(
-            "Do not share OTPs, passwords, card PINs or UPI PINs."
-        )
-
-    if "pressure tactics" in categories:
-        suggestions.append(
-            "Take time to verify the offer. Do not let urgency "
-            "pressure you into making a payment or sharing information."
-        )
-
-    if "unusual communication" in categories:
-        suggestions.append(
-            "Contact the company through contact details published "
-            "on its official website, not only through the message."
-        )
-
-    if "financial_trap" in categories:
-        suggestions.append(
-            "Never deposit an e-check or purchase equipment from a 'certified vendor' "
-            "before starting; fake checks bounce after you send money."
-        )
-
-    if "generic_greeting" in categories:
-        suggestions.append(
-            "Be cautious of generic greetings or vague committee titles that do not "
-            "address you by name or reference an official application portal."
-        )
+    def add_tip(tip: str):
+        if tip not in suggestions:
+            suggestions.append(tip)
 
     if "spoofed_domain" in categories:
-        suggestions.append(
-            "Do not click links or reply to lookalike or unencrypted HTTP domains. "
-            "Navigate directly to the company's official website in a new browser tab."
+        flagged = ", ".join(phrases_by_cat["spoofed_domain"][:2])
+        add_tip(
+            f"Do not click or trust the flagged link/domain ({flagged}). Open a new tab and go directly to the company's official website."
+        )
+        add_tip(
+            "Check the sender domain spelling carefully—phishing domains often add words like '-hiring', '-verify', or '-portal' to mimic real brands."
         )
 
     if "credential_phishing" in categories:
-        suggestions.append(
-            "Never enter your LinkedIn, email, or portal login credentials through "
-            "links in unsolicited messages."
+        add_tip(
+            "Never enter your LinkedIn, email, or job-portal login credentials through a link in an unsolicited message."
+        )
+        add_tip(
+            "If you already submitted your password on a suspicious page, change it immediately and enable two-factor authentication (2FA)."
         )
 
-    suggestions.append(
-        "If you already paid or shared sensitive information, "
-        "tell a trusted adult and contact your bank or the relevant "
-        "official support channel promptly."
-    )
+    if "sensitive information requests" in categories:
+        add_tip(
+            "Never share OTPs, banking passwords, card PINs, UPI PINs, or bank account/routing numbers with a recruiter."
+        )
+        add_tip(
+            "If you already shared an OTP or banking credentials, contact your bank immediately to block or secure your account."
+        )
+
+    if "upfront payment" in categories:
+        add_tip(
+            "Do not pay any registration, security, or document verification fee—legitimate employers do not charge candidates to apply or secure a seat."
+        )
+        add_tip(
+            "If you already sent money, report the transaction to your bank or payment provider's fraud helpline right away."
+        )
+
+    if "financial_trap" in categories:
+        add_tip(
+            "Never deposit an e-check or buy laptops/equipment from a 'certified vendor'—fake checks bounce after your payment is sent."
+        )
+        add_tip(
+            "Legitimate employers provision and ship work hardware directly through internal IT without asking you to pay a vendor."
+        )
+
+    if "unrealistic promises" in categories:
+        add_tip(
+            "Be skeptical of 'no interview required', guaranteed placement, or unusually high daily/monthly pay claims."
+        )
+
+    if "pressure tactics" in categories:
+        add_tip(
+            "Do not let short deadlines (e.g., 'within a few hours') rush you—genuine hiring teams give candidates reasonable time to verify offers."
+        )
+
+    if "unusual communication" in categories:
+        add_tip(
+            "Verify the recruiter using the contact details on the company's official website rather than continuing on Telegram, WhatsApp, or free webmail."
+        )
+
+    if "generic_greeting" in categories:
+        add_tip(
+            "Confirm that the message references a real job requisition ID or application you actually submitted on the employer's official portal."
+        )
 
     return suggestions
 

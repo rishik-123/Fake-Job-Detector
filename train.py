@@ -3,7 +3,7 @@ import joblib
 import pandas as pd
 from sklearn.model_selection import (
     train_test_split,
-    StratifiedKFold,
+    StratifiedKFold,#every set contains proper number of fake and real sets
     cross_validate,
 )
 from sklearn.pipeline import Pipeline, FeatureUnion
@@ -167,7 +167,7 @@ def build_pipeline() -> Pipeline:
             "classifier",
             LogisticRegression(
                 penalty="l2",
-                C=1.0,
+                C=1.0,  #helps to keep small weights
                 max_iter=2000,
                 class_weight="balanced",
                 random_state=42,
